@@ -1,0 +1,330 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[normalem]{ulem}
+\useunder{\uline}{\ul}{}
+\usepackage{geometry}
+\usepackage{listings}
+
+\title{1204 CW | Data Management}
+\author{James Palmer | jp14g23 | 35277963}
+\date{May 2024}
+
+\begin{document}
+
+\maketitle
+
+\section{The Relational Model}
+
+\subsection{EX1}
+
+% Express the relation directly represented in the dataset file. Assign relevant SQLite data types to each column.
+
+% Relation expression
+
+CovidCases(dateRep, day, month, year, cases, deaths, countriesAndTerritories, geoId, countryterritoryCode, popData2020, continentExp)\\
+
+% Data Types Table
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Column}& \textbf{SQLite data type}\\
+\hline
+dateRep&TEXT\\
+day&INTEGER\\
+month&INTEGER\\
+year&INTEGER\\
+cases&INTEGER\\
+deaths&INTEGER\\
+countriesAndTerritories & TEXT \\
+geoId & TEXT \\
+countryterritoryCode & TEXT \\
+popData2020 & INTEGER \\
+continentExp & TEXT  \\
+\hline
+\end{tabular}
+\caption{Data Types}
+\end{table}
+
+%EX1 End
+\newpage
+
+\subsection{EX2}
+
+% List the minimal set of Functional Dependencies (FDs)
+
+Minimal set of FDs:\\\\
+dateRep $\rightarrow$ day \\
+dateRep $\rightarrow$ month \\
+dateRep $\rightarrow$ year \\
+dateRep,countryTerritoryCode $\rightarrow$ cases\\
+dateRep,countryTerritoryCode $\rightarrow$ deaths\\
+countryTerritoryCode $\rightarrow$ countriesandTerritories\\
+countryTerritoryCode $\rightarrow$ geoID\\
+countryTerritoryCode $\rightarrow$ popData2020\\
+countryTerritoryCode $\rightarrow$ continentEXP\\
+
+%EX2 End
+
+\subsection{EX3}
+
+% From your minimal set of functional dependencies, list the potential candidate keys
+
+Potential Candidate Keys:
+\begin{enumerate}
+  \item dateRep,geoId
+  \item dateRep,popData2020
+  \item dateRep,countryterritoryCode
+  \item dateRep,countriesAndTerritories
+\end{enumerate}
+
+%EX3 End
+
+\subsection{EX4}
+
+% Identify a suitable primary key, and justify your decision
+
+Primary key : dateRep,countryterritoryCode\\\\
+dateRep is needed as it implies the day, month, and year. It is also needed along with some identification for the country to imply the cases and deaths.\newline
+There are a lot of attributes that can uniquely identify each country, but using the code is the most sound.
+
+%EX4 End
+\newpage
+
+
+
+
+
+\section{Normalisation}
+
+\subsection{EX5}
+
+% List any partial-key dependencies in the relation as it stands and any resulting additional relations you should create as part of the decomposition
+
+\textbf{Partial Key dependencies:}\\\\
+\textit{day, month, and year only depend on dateRep in the primary key.}
+Should decompose this into a new table with dateRep $\rightarrow$ day, month, year.\\\\
+\textit{countriesandTerritories, geoID, popData2020, and continentEXP only depend on countryTerritoryCode.}
+Should decompose this into a new table with countryTerritoryCode $\rightarrow$ countriesandTerritories, geoID, popData2020, continentEXP.
+
+
+\subsection{EX6}
+% Use decomposition and your answer to the above to achieve 2nd Normal Form, introducing appropriate new relations. List the new relations and their fields, types and keys. Explain the process you took.
+
+I used the partial key dependencies to create two new tables, one for each part of the primary key. This allows the data that is relevant to and dependant on each part of the primary key to be stored seperately. \newline
+The main table now just contains the two attributes that depend on the full primary key
+
+\begin{table}[h]
+\begin{tabular}{|l|l|l|l|}
+\hline
+{\ul \textbf{dateRep}} & {\ul \textbf{countryTerritoryCode}} & {\ul deaths} & {\ul cases} \\
+\hline
+DD/MM/YYYY&ABC&deathsNum&casesNum\\
+\hline
+DD/MM/YYYY&XYZ&deathsNum&casesNum\\
+\hline
+\end{tabular}
+\caption{Main table}
+\end{table}
+
+\begin{table}[h]
+\begin{tabular}{|l|l|l|l|}
+\hline
+{\ul \textbf{dateRep}} & {\ul day} & {\ul month} & {\ul year} \\
+\hline
+DD/MM/YYYY&DD&MM&YYYY\\
+\hline
+DD/MM/YYYY&DD&MM&YYYY\\
+\hline
+\end{tabular}
+\caption{Dates table}
+\end{table}
+
+\begin{table}[h]
+\begin{tabular}{|l|l|l|l|l|}
+\hline
+{\ul \textbf{countryTerritoryCode}} & {\ul countriesandTerritories} & {\ul geoID} & {\ul popData2020} & {\ul continentEXP} \\
+\hline
+ABC&CountryName&AB&PopulationNum&ContinentName\\
+\hline
+XYZ&CountryName&XY&PopulationNum&ContinentName\\
+\hline
+\end{tabular}
+\caption{Countries table}
+\end{table}
+
+\newpage
+
+\subsection{EX7}
+
+% List transitive dependencies, if any, in your new relations
+
+The Countries table has transitive dependencies:\newline
+The population in 2020, the geoID and countriesandTerritories all depend on each other. Not only this, the continentEXP can be implied by all three attributes.
+
+\subsection{EX8}
+
+% Convert your relations into 3rd Normal Form using your answers to the above. List the new relations and their fields, types and keys. Explain the process you took.
+
+Considering all of the transitive dependecies in Countries table, I think it's best to decompose it into 4 tables. Each table uses the countryTerritoryCode as the key.
+
+\begin{table}[h!]
+\begin{tabular}{|l|l|}
+\hline
+{\ul \textbf{countryTerritoryCode}} & {\ul countriesAndTerritories}\\
+\hline
+ABC&CountryName\\
+\hline
+XYZ&CountryName\\
+\hline
+\end{tabular}
+\caption{Country Name table}
+\end{table}
+
+\begin{table}[h!]
+\begin{tabular}{|l|l|}
+\hline
+{\ul \textbf{countryTerritoryCode}} & {\ul geoID}\\
+\hline
+ABC&AB\\
+\hline
+XYZ&XY\\
+\hline
+\end{tabular}
+\caption{GeoID table}
+\end{table}
+
+\begin{table}[h!]
+\begin{tabular}{|l|l|}
+\hline
+{\ul \textbf{countryTerritoryCode}} & {\ul popData2020}\\
+\hline
+ABC&PopulationNum\\
+\hline
+XYZ&PopulationNum\\
+\hline
+\end{tabular}
+\caption{Population table}
+\end{table}
+
+\begin{table}[h!]
+\begin{tabular}{|l|l|}
+\hline
+{\ul \textbf{countryTerritoryCode}} & {\ul continentEXP}\\
+\hline
+ABC&ContinentName\\
+\hline
+XYZ&ContinentName\\
+\hline
+\end{tabular}
+\caption{Continent table}
+\end{table}
+In summary, the structure is:\\
+dateRep,countryTerritoryCode $\rightarrow$ deaths,cases\\
+dateRep $\rightarrow$ day,month,year\\
+countryTerritoryCode $\rightarrow$ countriesAndTerritories\\
+countryTerritoryCode $\rightarrow$ geoID\\
+countryTerritoryCode $\rightarrow$ popData2020\\
+countryTerritoryCode $\rightarrow$ continentEXP
+
+\newpage
+\subsection{EX9}
+
+%Finally, convert your relations into Boyce-Codd Normal Form. Justify and explain how your relations are in BCNF.
+
+For the Main table : The only way to get deaths or cases is to have both the countryTerritoryCode AND the dateRep, so it is in BCNF.\\\\
+For the Dates table : 
+Because dateRep $\rightarrow$ day, month, year,\newline
+Then dateRep,day $\rightarrow$ month, year,\newline
+Also dateRep,month $\rightarrow$ day, year,\newline
+etc...\newline
+But I dont think that means its worth decomposing further.\\\\
+For the 4 tables that Countries table was decomposed to : They are in BCNF as they are just tables with two columns.
+
+\newpage
+\section{Modelling}
+
+\subsection{EX10}
+Created the coronavirus.db and dataset.sql file \\
+Commands used:
+\begin{verbatim}
+C:\Users\james\SQLite>sqlite3 coronavirus.db
+SQLite version 3.45.3 2024-04-15 13:34:05 (UTF-16 console I/O)
+Enter ".help" for usage hints.
+sqlite> .mode csv
+sqlite> .import "C:\Users\james\Downloads\dataset.csv" dataset
+Error: cannot open "C:UsersjamesDownloadsdataset.csv"
+sqlite> .import C:\Users\james\Downloads\dataset.csv dataset
+sqlite> .output dataset.sql
+sqlite> .dump
+sqlite> .exit
+\end{verbatim}
+
+\subsection{EX11}
+Created the empty tables with the structure that I designed \\
+Code used is in ex11.sql
+
+\subsection{EX12}
+Copied the right data from dateset into my tables using INSERT OR IGNORE INTO \\
+Code used is in ex12.sql
+
+\subsection{EX13}
+Testing on a clean database\\
+Commands used:
+\begin{verbatim}
+C:\Users\james\SQLite>sqlite3 coronavirusTest.db < dataset.sql
+
+C:\Users\james\SQLite>sqlite3 coronavirusTest.db < ex11.sql
+
+C:\Users\james\SQLite>sqlite3 coronavirusTest.db < ex12.sql
+\end{verbatim}
+I opened the coronavirusTest.db in dataGrip and verified that it was made successfully
+
+\newpage
+
+\section{Querying}
+
+\subsection{EX14}
+ The worldwide total number of cases and deaths (with total cases and total deaths as columns)
+\lstinputlisting[language=SQL]{ex14.sql}
+\hfill \break
+\hfill \break
+
+
+\subsection{EX15}
+The number of cases by date, in increasing date order, for the United Kingdom (with the date reported and number of cases as columns)
+\lstinputlisting[language=SQL]{ex15.sql}
+\hfill \break
+\hfill \break
+
+
+\subsection{EX16}
+The number of cases and deaths by date, in increasing date order, for each country 
+\lstinputlisting[language=SQL]{ex16.sql}
+\newpage
+
+
+\subsection{EX17}
+The total number of cases and deaths as a percentage (to 2DP) of the population, for each country 
+\lstinputlisting[language=SQL]{ex17.sql}
+
+\subsection{EX18}
+A descending list of the the top 10 countries by name, by percentage (to 2DP) total deaths out of total cases in that country
+\lstinputlisting[language=SQL]{ex18.sql}
+
+\subsection{EX19}
+The date against a cumulative running total of the number of deaths by day and cases by day for the united kingdom
+\lstinputlisting[language=SQL]{ex19.sql}
+
+
+
+
+
+
+
+
+
+
+
+\end{document}
